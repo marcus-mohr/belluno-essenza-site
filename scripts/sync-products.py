@@ -19,7 +19,7 @@ DEFAULT_JS = PROJECT_ROOT / "data" / "produtos-data.js"
 PRODUCTS_DIR = PROJECT_ROOT / "assets" / "produtos"
 BRANDING_FALLBACK = "assets/branding/hero-lifestyle.png"
 IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".webp", ".svg")
-NUMBERED_IMAGE_SUFFIX = re.compile(r"^(?P<prefix>.+)-(?P<number>\d+)$")
+NUMBERED_IMAGE_SUFFIX = re.compile(r"^(?P<prefix>.+?)[\s_-]+(?P<number>\d+)$")
 
 EXPECTED_COLUMNS = [
     "ativo",
@@ -201,15 +201,20 @@ def discover_gallery_images(primary_image: str, current_images: list[str]) -> li
         return []
 
     prefixes: list[str] = [primary_stem]
-    if primary_stem.endswith("-00"):
-        prefixes.append(primary_stem[:-3])
+    numbered_match = NUMBERED_IMAGE_SUFFIX.match(primary_stem)
+    if numbered_match:
+        prefixes.append(numbered_match.group("prefix"))
 
     seen_names = {Path(image).name for image in current_images}
     discovered: list[str] = []
 
     for prefix in prefixes:
-        for path in sorted(PRODUCTS_DIR.glob(f"{prefix}-*"), key=image_sort_key):
+        for path in sorted(PRODUCTS_DIR.iterdir(), key=image_sort_key):
+            if not path.is_file():
+                continue
             if path.suffix.lower() not in IMAGE_EXTENSIONS:
+                continue
+            if not any(path.stem.startswith(f"{prefix}{separator}") for separator in ("-", "_", " ")):
                 continue
             if path.name in seen_names:
                 continue

@@ -1,12 +1,12 @@
 const SITE_CONFIG = {
   brandName: "Belluno Essenza",
   domain: "https://www.bellunoessenza.com.br",
-  dataUrl: "data/produtos.json",
+  dataUrl: "data/produtos.json?v=20260831a",
   fallbackImage: "assets/branding/hero-lifestyle.png",
   instagramUrl: "https://instagram.com/belluno.essenza",
   instagramHandle: "@belluno.essenza",
   whatsappNumber: "5547997954557",
-  defaultWhatsAppMessage: "Ola! Gostaria de saber mais sobre os produtos da Belluno Essenza."
+  defaultWhatsAppMessage: "Olá! Gostaria de saber mais sobre os produtos da Belluno Essenza."
 };
 
 const currencyFormatter = new Intl.NumberFormat("pt-BR", {
@@ -341,6 +341,24 @@ function getCurrentPrice(product) {
   return product.preco;
 }
 
+function getProductUsageLabel(product) {
+  const categoryKey = slugify(product.categoria);
+
+  if (categoryKey.includes("difusor")) {
+    return "Uso";
+  }
+
+  if (categoryKey.includes("kit")) {
+    return "Conteúdo";
+  }
+
+  if (categoryKey.includes("lembrancinha")) {
+    return "Personalização";
+  }
+
+  return "Tempo de queima";
+}
+
 function getProductUrl(product) {
   return `produto.html?slug=${encodeURIComponent(product.slug)}`;
 }
@@ -668,6 +686,8 @@ async function initProduct() {
 
 function renderProductDetail(container, product) {
   const currentPrice = getCurrentPrice(product);
+  const usageLabel = getProductUsageLabel(product);
+  const primaryActionLabel = currentPrice == null ? "Consultar no WhatsApp" : "Comprar no WhatsApp";
   const oldPrice = product.preco_promocional != null && product.preco_promocional < product.preco
     ? `<span class="price-old">${formatCurrency(product.preco)}</span>`
     : "";
@@ -727,7 +747,7 @@ function renderProductDetail(container, product) {
               <span>${escapeHtml(product.volume)}</span>
             </div>
             <div class="product-meta-item">
-              <strong>Tempo de queima</strong>
+              <strong>${escapeHtml(usageLabel)}</strong>
               <span>${escapeHtml(product.tempo_queima)}</span>
             </div>
             <div class="product-meta-item">
@@ -741,7 +761,7 @@ function renderProductDetail(container, product) {
           </div>
 
           <div class="hero-actions">
-            <a class="button button-primary" href="${buildWhatsAppLink(whatsappMessage)}" target="_blank" rel="noreferrer">Comprar no WhatsApp</a>
+            <a class="button button-primary" href="${buildWhatsAppLink(whatsappMessage)}" target="_blank" rel="noreferrer">${escapeHtml(primaryActionLabel)}</a>
             <a class="button button-secondary" href="catalogo.html">Voltar ao catalogo</a>
           </div>
         </div>
@@ -813,7 +833,7 @@ function updateProductMeta(product) {
     document.head.appendChild(script);
   }
 
-  script.textContent = JSON.stringify({
+  const structuredProduct = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.nome,
@@ -823,14 +843,23 @@ function updateProductMeta(product) {
     brand: {
       "@type": "Brand",
       name: SITE_CONFIG.brandName
-    },
-    offers: {
-      "@type": "Offer",
-      priceCurrency: "BRL",
-      price: getCurrentPrice(product),
-      availability: product.disponivel ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
-      url: canonicalUrl
     }
+  };
+  const price = getCurrentPrice(product);
+  const offer = {
+    "@type": "Offer",
+    priceCurrency: "BRL",
+    availability: product.disponivel ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
+    url: canonicalUrl
+  };
+
+  if (price != null) {
+    offer.price = price;
+  }
+
+  structuredProduct.offers = offer;
+  script.textContent = JSON.stringify({
+    ...structuredProduct
   });
 }
 
