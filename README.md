@@ -15,7 +15,6 @@ Site estático premium da Belluno Essenza, construído com HTML, CSS e JavaScrip
   index.html
   catalogo.html
   produto.html
-  sobre.html
   contato.html
   style.css
   main.js
@@ -171,7 +170,6 @@ Alguns dados institucionais desta primeira versão estão em:
 
 - `main.js`
 - `index.html`
-- `sobre.html`
 - `contato.html`
 
 Se quiser trocar:
