@@ -1,7 +1,7 @@
 const SITE_CONFIG = {
   brandName: "Belluno Essenza",
   domain: "https://www.bellunoessenza.com.br",
-  dataUrl: "data/produtos.json?v=20260831a",
+  dataUrl: "data/produtos.json?v=20260831b",
   fallbackImage: "assets/branding/hero-lifestyle.png",
   instagramUrl: "https://instagram.com/belluno.essenza",
   instagramHandle: "@belluno.essenza",
@@ -341,24 +341,6 @@ function getCurrentPrice(product) {
   return product.preco;
 }
 
-function getProductUsageLabel(product) {
-  const categoryKey = slugify(product.categoria);
-
-  if (categoryKey.includes("difusor")) {
-    return "Uso";
-  }
-
-  if (categoryKey.includes("kit")) {
-    return "Conteúdo";
-  }
-
-  if (categoryKey.includes("lembrancinha")) {
-    return "Personalização";
-  }
-
-  return "Tempo de queima";
-}
-
 function getProductUrl(product) {
   return `produto.html?slug=${encodeURIComponent(product.slug)}`;
 }
@@ -686,7 +668,6 @@ async function initProduct() {
 
 function renderProductDetail(container, product) {
   const currentPrice = getCurrentPrice(product);
-  const usageLabel = getProductUsageLabel(product);
   const primaryActionLabel = currentPrice == null ? "Consultar no WhatsApp" : "Comprar no WhatsApp";
   const oldPrice = product.preco_promocional != null && product.preco_promocional < product.preco
     ? `<span class="price-old">${formatCurrency(product.preco)}</span>`
@@ -745,18 +726,6 @@ function renderProductDetail(container, product) {
             <div class="product-meta-item">
               <strong>Volume</strong>
               <span>${escapeHtml(product.volume)}</span>
-            </div>
-            <div class="product-meta-item">
-              <strong>${escapeHtml(usageLabel)}</strong>
-              <span>${escapeHtml(product.tempo_queima)}</span>
-            </div>
-            <div class="product-meta-item">
-              <strong>SKU</strong>
-              <span>${escapeHtml(product.sku)}</span>
-            </div>
-            <div class="product-meta-item">
-              <strong>Estoque</strong>
-              <span>${product.estoque != null ? `${product.estoque} unidades` : "Sob consulta"}</span>
             </div>
           </div>
 
