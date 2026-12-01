@@ -480,18 +480,130 @@ p {
 }
 
 .hero-home-clean .hero-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
 }
 
 .hero-home-clean .hero-image-frame {
-  padding: clamp(0.7rem, 1.2vw, 1rem);
+  width: min(100%, 23rem);
+  margin-inline: auto;
 }
 
 .hero-home-clean .hero-image-frame img {
   height: auto;
-  aspect-ratio: auto;
-  object-fit: contain;
-  object-position: center center;
+  aspect-ratio: 3 / 5;
+  object-position: center 53%;
+}
+
+.hero-home-clean h2 {
+  font-size: clamp(2.3rem, 4.6vw, 3.85rem);
+}
+
+.site-nav .nav-seasonal {
+  color: #23563d;
+  font-weight: 700;
+}
+
+.christmas-hero {
+  padding: clamp(1.25rem, 3vw, 2.4rem) 0 0;
+}
+
+.christmas-hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  min-height: clamp(24rem, 37vw, 29rem);
+  overflow: hidden;
+  border: 1px solid #d3ba7d;
+  border-radius: var(--radius-lg);
+  background: #17382d;
+  color: #fff7e8;
+  box-shadow: var(--shadow-soft);
+}
+
+.christmas-hero-copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(2.45rem, 5vw, 5.1rem);
+  background: radial-gradient(ellipse at 15% 0, #254d3b, transparent 72%);
+}
+
+.christmas-hero-copy::before {
+  content: "";
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-bottom: 1.18rem;
+  background: #e4ca90;
+  clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 38%);
+}
+
+.christmas-hero-copy .eyebrow {
+  color: #e4ca90;
+  font-size: 0.875rem;
+}
+
+.christmas-hero-copy h1 {
+  font-size: clamp(3rem, 6vw, 5rem);
+  line-height: 0.94;
+}
+
+.christmas-lead {
+  max-width: 23rem;
+  margin-top: 1.3rem;
+  color: #f5e9d7;
+}
+
+.christmas-button {
+  margin-top: 1.65rem;
+  background: #f5e4bc;
+  color: #19352a;
+  font-weight: 700;
+  text-align: center;
+}
+
+.christmas-button:hover {
+  background: #fff4d8;
+}
+
+.christmas-hero-media {
+  position: relative;
+  border-inline-start: 1px solid #d3ba7d;
+}
+
+.christmas-hero-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 47%;
+}
+
+[data-page="christmas"] .christmas-hero-media img {
+  object-position: center 22%;
+}
+
+.christmas-selection {
+  scroll-margin-top: 6.5rem;
+}
+
+.christmas-fragrances {
+  background: #f0e7d7;
+}
+
+.christmas-fragrances .notes-grid {
+  margin-top: 0;
+}
+
+.christmas-fragrances .note-card {
+  border-color: #d3bd91;
+}
+
+.christmas-fragrances .note-card h3 {
+  margin-bottom: 0.4rem;
+  color: #204b37;
 }
 
 .floating-note {
@@ -743,11 +855,11 @@ p {
 }
 
 .collection-card-diffuser::before {
-  background-image: url("assets/produtos/Difusor de ambiente Belluno Essenza 100ml Figo e Sândalo.png");
+  background-image: url("assets/produtos/difusor-ambiente-200ml.webp");
 }
 
 .collection-card-spray::before {
-  background-image: url("assets/produtos/Kit Rechaud.png");
+  background-image: url("assets/produtos/home-spray-115ml.webp");
 }
 
 .campaign-collection-layout {
@@ -1038,6 +1150,8 @@ blockquote {
 
 .catalog-fast-start-media {
   display: block;
+  width: min(100%, 23rem);
+  justify-self: center;
   overflow: hidden;
   border-radius: 1.8rem;
   border: 1px solid rgba(182, 154, 111, 0.24);
@@ -1046,9 +1160,10 @@ blockquote {
 
 .catalog-fast-start-media img {
   width: 100%;
-  aspect-ratio: 4 / 4.4;
+  height: auto;
+  aspect-ratio: 3 / 5;
   object-fit: cover;
-  object-position: center center;
+  object-position: center 53%;
 }
 
 .catalog-fast-start-copy {
@@ -1465,12 +1580,20 @@ code {
 }
 
 @media (max-width: 900px) {
+  .hero-home-clean .hero-grid {
+    grid-template-columns: 1fr;
+  }
+
   .hero-home .hero-visual {
     order: -1;
   }
 
   .hero-home .hero-copy {
     order: 1;
+  }
+
+  .christmas-hero-copy {
+    padding-inline: clamp(2rem, 4vw, 3.25rem);
   }
 
   .menu-toggle {
@@ -1518,6 +1641,30 @@ code {
 }
 
 @media (max-width: 720px) {
+  .hero-home-clean .hero-image-frame,
+  .catalog-fast-start-media {
+    width: min(100%, 18rem);
+  }
+
+  .christmas-hero-inner {
+    grid-template-columns: 1fr;
+    border-radius: var(--radius-md);
+  }
+
+  .christmas-hero-copy {
+    padding-inline: clamp(1.35rem, 6vw, 2rem);
+  }
+
+  .christmas-button {
+    padding-inline: 1.1rem;
+  }
+
+  .christmas-hero-media {
+    min-height: clamp(14.5rem, 56vw, 22rem);
+    border-inline-start: 0;
+    border-top: 1px solid #d3ba7d;
+  }
+
   .topbar-inner,
   .section-heading,
   .footer-bottom {

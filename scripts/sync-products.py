@@ -278,6 +278,7 @@ def build_product(row_number: int, row_data: dict[str, object]) -> tuple[dict[st
         "nome": name,
         "subtitulo": as_text(row_data.get("subtitulo")),
         "categoria": as_text(row_data.get("categoria")),
+        "colecao": as_text(row_data.get("colecao")),
         "familia_olfativa": as_text(row_data.get("familia_olfativa")),
         "preco": price,
         "preco_promocional": promotional_price,

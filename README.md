@@ -4,8 +4,8 @@ Site estático premium da Belluno Essenza, construído com HTML, CSS e JavaScrip
 
 ## Estado atual da campanha
 
-- Catálogo ativo sincronizado com `data/produtos.xlsx` contendo 14 produtos ativos conforme o catálogo Belluno Essenza de 29/08/2026.
-- Seção editorial da home (`index.html`, âncora `#catalogo-atual`) usando assets atuais em `assets/produtos`.
+- Catálogo principal atualizado conforme o catálogo Belluno Essenza de 29/11/2026.
+- Campanha Natal Clássico 2026 na home com a coleção em `natal.html`.
 - Instagram oficial atualizado para `https://instagram.com/belluno.essenza`.
 
 ## Estrutura do projeto
@@ -14,6 +14,7 @@ Site estático premium da Belluno Essenza, construído com HTML, CSS e JavaScrip
 /
   index.html
   catalogo.html
+  natal.html
   produto.html
   contato.html
   style.css
@@ -122,6 +123,7 @@ Preencha uma nova linha usando estas colunas:
 - `selo`
 - `meta_title`
 - `meta_description`
+- `colecao` (opcional, use `natal` para a coleção de Natal)
 
 ### 3. Rode a sincronização
 
@@ -150,8 +152,8 @@ Esse comando:
 
 Recarregue o site no navegador e o novo produto aparecerá:
 
-- na home, se estiver com `destaque = sim`
-- no catálogo
+- na home e no catálogo principal, quando fizer parte da linha regular
+- na página de Natal, quando `colecao = natal`
 - na página dinâmica de produto por `slug`
 
 ## Regras importantes da planilha

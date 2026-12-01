@@ -1,13 +1,15 @@
 const SITE_CONFIG = {
   brandName: "Belluno Essenza",
   domain: "https://www.bellunoessenza.com.br",
-  dataUrl: "data/produtos.json?v=20260831b",
+  dataUrl: "data/produtos.json?v=20261201",
   fallbackImage: "assets/branding/hero-lifestyle.png",
   instagramUrl: "https://instagram.com/belluno.essenza",
   instagramHandle: "@belluno.essenza",
   whatsappNumber: "5547997954557",
   defaultWhatsAppMessage: "Olá! Gostaria de saber mais sobre os produtos da Belluno Essenza."
 };
+
+const CHRISTMAS_COLLECTION = "natal";
 
 const currencyFormatter = new Intl.NumberFormat("pt-BR", {
   style: "currency",
@@ -35,6 +37,10 @@ function routePage() {
 
   if (page === "catalog") {
     initCatalog();
+  }
+
+  if (page === "christmas") {
+    initChristmas();
   }
 
   if (page === "product") {
@@ -214,8 +220,9 @@ function normalizeProduct(product, index) {
     nome: textOrFallback(product.nome, "Produto Belluno"),
     subtitulo: textOrFallback(product.subtitulo),
     categoria: textOrFallback(product.categoria, "Colecao Belluno"),
-    familia_olfativa: textOrFallback(product.familia_olfativa, "Familia sensorial"),
-    volume: textOrFallback(product.volume, "Sob consulta"),
+    colecao: textOrFallback(product.colecao),
+    familia_olfativa: textOrFallback(product.familia_olfativa),
+    volume: textOrFallback(product.volume),
     tempo_queima: textOrFallback(product.tempo_queima, "Sob consulta"),
     descricao_curta: textOrFallback(product.descricao_curta),
     descricao_completa: textOrFallback(product.descricao_completa),
@@ -369,6 +376,7 @@ function buildWhatsAppLink(message) {
 
 function buildProductCard(product) {
   const currentPrice = getCurrentPrice(product);
+  const sizeOrFamily = product.volume || product.familia_olfativa;
   const oldPrice = product.preco_promocional != null && product.preco_promocional < product.preco
     ? `<span class="price-old">${formatCurrency(product.preco)}</span>`
     : "";
@@ -403,7 +411,7 @@ function buildProductCard(product) {
         </div>
         <div class="product-card-actions">
           <a class="button button-secondary" href="${getProductUrl(product)}">Ver detalhes</a>
-          <span class="product-meta">${escapeHtml(product.volume || product.familia_olfativa)}</span>
+          ${sizeOrFamily ? `<span class="product-meta">${escapeHtml(sizeOrFamily)}</span>` : ""}
         </div>
       </div>
     </article>
@@ -437,11 +445,27 @@ async function initHome() {
 
   try {
     const activeProducts = (await fetchCatalog())
-      .filter((product) => product.ativo)
+      .filter((product) => product.ativo && product.colecao !== CHRISTMAS_COLLECTION)
       .sort((a, b) => a.ordem - b.ordem);
     renderCards(featuredContainer, activeProducts, "Catalogo em atualizacao.");
   } catch (error) {
     renderError(featuredContainer, "Nao foi possivel carregar os produtos.");
+  }
+}
+
+async function initChristmas() {
+  const grid = document.getElementById("christmas-products");
+  if (!grid) {
+    return;
+  }
+
+  try {
+    const products = (await fetchCatalog())
+      .filter((product) => product.ativo && product.colecao === CHRISTMAS_COLLECTION)
+      .sort((a, b) => a.ordem - b.ordem);
+    renderCards(grid, products, "A coleção de Natal está em atualização.");
+  } catch (error) {
+    renderError(grid, "Não foi possível carregar os produtos de Natal.");
   }
 }
 
@@ -461,7 +485,7 @@ async function initCatalog() {
 
   try {
     const products = (await fetchCatalog())
-      .filter((product) => product.ativo)
+      .filter((product) => product.ativo && product.colecao !== CHRISTMAS_COLLECTION)
       .sort((a, b) => a.ordem - b.ordem);
 
     populateSelect(categorySelect, uniqueValues(products.map((product) => product.categoria)));
@@ -611,7 +635,7 @@ async function initProduct() {
     const product = products.find((item) => item.slug === requestedSlug || item.slugKey === requestedSlugKey);
 
     if (!product) {
-      renderError(container, "Produto nao encontrado. Volte ao catalogo para escolher outra fragrancia.");
+      renderError(container, "Produto não encontrado. Volte ao catálogo para ver as opções disponíveis.");
       const fallbackProducts = products.slice(0, 3);
       if (relatedContainer && fallbackProducts.length) {
         if (relatedSection) {
@@ -628,16 +652,26 @@ async function initProduct() {
       breadcrumbCurrent.textContent = product.nome;
     }
 
-    renderProductDetail(container, product);
+    const isChristmas = product.colecao === CHRISTMAS_COLLECTION;
+    const collectionUrl = isChristmas ? "natal.html" : "catalogo.html";
+    if (isChristmas) {
+      const collectionLink = document.getElementById("product-collection-link");
+      collectionLink.href = collectionUrl;
+      collectionLink.textContent = "Coleção de Natal";
+      const relatedLink = document.getElementById("related-collection-link");
+      relatedLink.href = collectionUrl;
+      relatedLink.textContent = "Ver coleção de Natal";
+    }
 
-    const related = products
-      .filter((item) => item.slug !== product.slug)
-      .filter((item) => slugify(item.categoria) === slugify(product.categoria) || slugify(item.familia_olfativa) === slugify(product.familia_olfativa))
+    renderProductDetail(container, product, collectionUrl);
+
+    const sameCollection = products.filter((item) => item.slug !== product.slug && item.colecao === product.colecao);
+    const category = slugify(product.categoria);
+    const family = slugify(product.familia_olfativa);
+    const related = sameCollection
+      .filter((item) => slugify(item.categoria) === category || (family && slugify(item.familia_olfativa) === family))
       .slice(0, 3);
-    const fallbackRelated = products
-      .filter((item) => item.slug !== product.slug)
-      .slice(0, 3);
-    const relatedProducts = related.length ? related : fallbackRelated;
+    const relatedProducts = related.length ? related : sameCollection.slice(0, 3);
 
     if (relatedProducts.length) {
       if (relatedSection) {
@@ -666,7 +700,7 @@ async function initProduct() {
   }
 }
 
-function renderProductDetail(container, product) {
+function renderProductDetail(container, product, collectionUrl) {
   const currentPrice = getCurrentPrice(product);
   const primaryActionLabel = currentPrice == null ? "Consultar no WhatsApp" : "Comprar no WhatsApp";
   const oldPrice = product.preco_promocional != null && product.preco_promocional < product.preco
@@ -674,21 +708,22 @@ function renderProductDetail(container, product) {
     : "";
   const images = product.imagens.length ? product.imagens : [SITE_CONFIG.fallbackImage];
   const noteCards = [
-    { title: "Topo", content: product.notas_topo || "Saida fresca e elegante." },
-    { title: "Coracao", content: product.notas_coracao || "Corpo floral equilibrado." },
-    { title: "Base", content: product.notas_base || "Fundo suave e aconchegante." }
-  ];
+    { title: "Topo", content: product.notas_topo },
+    { title: "Coração", content: product.notas_coracao },
+    { title: "Base", content: product.notas_base }
+  ].filter((note) => note.content);
   const details = [
-    { title: "Descricao", content: product.descricao_curta || product.descricao_completa || "Detalhes disponiveis sob consulta." },
-    { title: "Modo de uso", content: product.modo_de_uso || "Use em superficie plana e resistente ao calor." },
-    { title: "Composicao", content: product.composicao || "Cera vegetal e essencia." }
-  ];
+    { title: "Descrição", content: product.descricao_completa },
+    { title: "Modo de uso", content: product.modo_de_uso },
+    { title: "Composição", content: product.composicao }
+  ].filter((detail) => detail.content);
   const badge = product.selo
     ? `<span class="badge">${escapeHtml(product.selo)}</span>`
     : product.destaque
       ? `<span class="badge">Destaque Belluno</span>`
       : "";
-  const whatsappMessage = `Ola, Belluno Essenza! Tenho interesse no produto ${product.nome} (${product.sku}). Pode me ajudar com o pedido?`;
+  const categoryAndFamily = [product.categoria, product.familia_olfativa].filter(Boolean).join(" · ");
+  const whatsappMessage = `Olá, Belluno Essenza! Tenho interesse no produto ${product.nome} (${product.sku}). Pode me ajudar com o pedido?`;
 
   container.innerHTML = `
     <div class="product-detail-surface">
@@ -713,46 +748,46 @@ function renderProductDetail(container, product) {
 
         <div class="product-summary">
           ${badge}
-          <p class="product-category">${escapeHtml(product.categoria)} - ${escapeHtml(product.familia_olfativa)}</p>
+          <p class="product-category">${escapeHtml(categoryAndFamily)}</p>
           <h1>${escapeHtml(product.nome)}</h1>
           <p class="product-subtitle">${escapeHtml(product.subtitulo || product.descricao_curta)}</p>
           <div class="price-stack">
             <span class="price-current">${formatCurrency(currentPrice)}</span>
             ${oldPrice}
           </div>
-          <p class="product-long-copy">${escapeHtml(product.descricao_curta || "Peca da colecao Belluno Essenza.")}</p>
+          <p class="product-long-copy">${escapeHtml(product.descricao_curta || "Peça da coleção Belluno Essenza.")}</p>
 
-          <div class="product-meta-grid">
+          ${product.volume ? `<div class="product-meta-grid">
             <div class="product-meta-item">
-              <strong>Volume</strong>
+              <strong>Tamanho</strong>
               <span>${escapeHtml(product.volume)}</span>
             </div>
-          </div>
+          </div>` : ""}
 
           <div class="hero-actions">
             <a class="button button-primary" href="${buildWhatsAppLink(whatsappMessage)}" target="_blank" rel="noreferrer">${escapeHtml(primaryActionLabel)}</a>
-            <a class="button button-secondary" href="catalogo.html">Voltar ao catalogo</a>
+            <a class="button button-secondary" href="${collectionUrl}">${product.colecao === CHRISTMAS_COLLECTION ? "Voltar à coleção de Natal" : "Voltar ao catálogo"}</a>
           </div>
         </div>
       </div>
 
-      <div class="notes-grid">
+      ${noteCards.length ? `<div class="notes-grid">
         ${noteCards.map((note) => `
           <article class="note-card">
             <h3>${escapeHtml(note.title)}</h3>
             <p>${escapeHtml(note.content)}</p>
           </article>
         `).join("")}
-      </div>
+      </div>` : ""}
 
-      <div class="detail-grid">
+      ${details.length ? `<div class="detail-grid">
         ${details.map((detail) => `
           <article class="detail-card">
             <h3>${escapeHtml(detail.title)}</h3>
             <p>${escapeHtml(detail.content)}</p>
           </article>
         `).join("")}
-      </div>
+      </div>` : ""}
     </div>
   `;
   setupImageFallbacks(container);
@@ -779,7 +814,7 @@ function setupProductGallery(container) {
 function updateProductMeta(product) {
   const title = product.meta_title || `${product.nome} | ${SITE_CONFIG.brandName}`;
   const description = product.meta_description || product.descricao_curta || product.descricao_completa;
-  const image = new URL(product.imagens[0] || SITE_CONFIG.fallbackImage, `${window.location.origin}${window.location.pathname}`).href;
+  const image = new URL(product.imagens[0] || SITE_CONFIG.fallbackImage, SITE_CONFIG.domain).href;
   const canonicalUrl = `${SITE_CONFIG.domain}/produto.html?slug=${encodeURIComponent(product.slug)}`;
 
   document.title = title;

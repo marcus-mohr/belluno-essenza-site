@@ -1,10 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="https://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.bellunoessenza.com.br/</loc>
   </url>
   <url>
     <loc>https://www.bellunoessenza.com.br/catalogo.html</loc>
+  </url>
+  <url>
+    <loc>https://www.bellunoessenza.com.br/natal.html</loc>
+  </url>
+  <url>
+    <loc>https://www.bellunoessenza.com.br/contato.html</loc>
+  </url>
+  <url>
+    <loc>https://www.bellunoessenza.com.br/produto.html?slug=difusor-ambiente-120ml</loc>
+  </url>
+  <url>
+    <loc>https://www.bellunoessenza.com.br/produto.html?slug=difusor-ambiente-200ml</loc>
+  </url>
+  <url>
+    <loc>https://www.bellunoessenza.com.br/produto.html?slug=difusor-para-carro</loc>
+  </url>
+  <url>
+    <loc>https://www.bellunoessenza.com.br/produto.html?slug=home-spray-100ml</loc>
+  </url>
+  <url>
+    <loc>https://www.bellunoessenza.com.br/produto.html?slug=home-spray-115ml</loc>
+  </url>
+  <url>
+    <loc>https://www.bellunoessenza.com.br/produto.html?slug=agua-perfumada-tecidos-100ml</loc>
   </url>
   <url>
     <loc>https://www.bellunoessenza.com.br/produto.html?slug=vela-maldivas-180g-figo-e-sandalo</loc>
@@ -31,24 +55,21 @@
     <loc>https://www.bellunoessenza.com.br/produto.html?slug=vela-aurora-80g-manga-verde</loc>
   </url>
   <url>
-    <loc>https://www.bellunoessenza.com.br/produto.html?slug=difusor-ambiente-100ml-figo-e-sandalo</loc>
+    <loc>https://www.bellunoessenza.com.br/produto.html?slug=kit-difusor-home-spray</loc>
   </url>
   <url>
-    <loc>https://www.bellunoessenza.com.br/produto.html?slug=difusor-ambiente-100ml-flor-de-laranjeira</loc>
-  </url>
-  <url>
-    <loc>https://www.bellunoessenza.com.br/produto.html?slug=difusor-para-carro</loc>
-  </url>
-  <url>
-    <loc>https://www.bellunoessenza.com.br/produto.html?slug=kit-rechaud</loc>
-  </url>
-  <url>
-    <loc>https://www.bellunoessenza.com.br/produto.html?slug=kit-difusor-vela</loc>
+    <loc>https://www.bellunoessenza.com.br/produto.html?slug=presente-personalizado</loc>
   </url>
   <url>
     <loc>https://www.bellunoessenza.com.br/produto.html?slug=lembrancinhas-personalizadas</loc>
   </url>
   <url>
-    <loc>https://www.bellunoessenza.com.br/contato.html</loc>
+    <loc>https://www.bellunoessenza.com.br/produto.html?slug=natal-vela-porcelana</loc>
+  </url>
+  <url>
+    <loc>https://www.bellunoessenza.com.br/produto.html?slug=natal-pinheirinho</loc>
+  </url>
+  <url>
+    <loc>https://www.bellunoessenza.com.br/produto.html?slug=natal-figuras</loc>
   </url>
 </urlset>
